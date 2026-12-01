@@ -1,5 +1,5 @@
 const MODULE_ID = "dsa5-auto-character-generator";
-const MODULE_VERSION = "0.4.2";
+const MODULE_VERSION = "0.4.3";
 const BUTTON_CLASS = "dsa5acg-launch-button";
 
 const STOP_WORDS = new Set([
@@ -640,6 +640,80 @@ async function collectArchetypes() {
   } catch (error) {
     archetypeCache = null;
     throw error;
+  }
+}
+
+/**
+ * Resolves the questionnaire choices to a matching DSA5 archetype and applies
+ * that archetype to the open character sheet. This function is called by the
+ * final wizard action; keeping it in this module scope avoids the previous
+ * ReferenceError caused by the missing generateCharacter implementation.
+ */
+async function generateCharacter(builder, options) {
+  const target = builder?.actor ?? builder?.document;
+  if (!target || target.type !== "character") {
+    ui.notifications.error("Der Generator kann nur im DSA5-Charakterbogen verwendet werden.");
+    return false;
+  }
+  if (target.isOwner === false) {
+    ui.notifications.error("Du hast keine Berechtigung, diesen Charakter zu verändern.");
+    return false;
+  }
+
+  try {
+    const role = options.requestedRole === "auto"
+      ? detectRole(options.concept)
+      : options.requestedRole;
+    if (!["mundane", "clerical", "magical"].includes(role)) {
+      ui.notifications.error("Die gewünschte Charakterart konnte nicht bestimmt werden.");
+      return false;
+    }
+
+    const archetypes = await collectArchetypes();
+    if (!archetypes.length) {
+      ui.notifications.error("Es wurden keine DSA5-Charaktervorlagen in den installierten Kompendien gefunden.");
+      return false;
+    }
+
+    const candidates = filterCandidates(archetypes, role, options);
+    if (!candidates.length) {
+      const roleCandidates = archetypes.filter((candidate) => candidate.roles.includes(role));
+      const roleLabel = getRequestedTraditionLabel(role, options);
+      const constraints = [
+        options.species && options.species !== "any" ? `Spezies „${options.species}“` : null,
+        options.culture && options.culture !== "any" ? `Kultur „${options.culture}“` : null,
+        roleLabel,
+      ].filter(Boolean).join(", ");
+      const detail = roleCandidates.length
+        ? ` Es gibt zwar ${roleCandidates.length} passende Vorlagen für diese Charakterart, aber keine erfüllt alle gewählten Filter.`
+        : ` In den eingelesenen Kompendien wurde keine Vorlage für „${roleLabel}“ gefunden.`;
+      ui.notifications.warn(`Keine passende Heldenvorlage gefunden (${constraints}).${detail} Der bestehende Charakter wurde nicht verändert.`);
+      return false;
+    }
+
+    const selected = chooseCandidate(
+      candidates,
+      options.concept,
+      options.selectionStyle,
+      options.targetAP,
+      role,
+      options,
+    );
+    if (!selected?.source) {
+      ui.notifications.error("Es konnte keine geeignete Heldenvorlage ausgewählt werden. Der bestehende Charakter wurde nicht verändert.");
+      return false;
+    }
+
+    const result = await replaceCharacterFromTemplate(target, selected.source, { ...options, role });
+    const combatInfo = result?.combatSkills?.length
+      ? ` Zusätzlich ergänzt: ${result.combatSkills.join(", ")}.`
+      : "";
+    ui.notifications.info(`Held wurde aus der Vorlage „${selected.name}“ erstellt.${combatInfo}`);
+    return true;
+  } catch (error) {
+    console.error(`${MODULE_ID} | Heldenerschaffung fehlgeschlagen`, error);
+    ui.notifications.error(`Der Held konnte nicht erstellt werden: ${error?.message || error}`);
+    return false;
   }
 }
 

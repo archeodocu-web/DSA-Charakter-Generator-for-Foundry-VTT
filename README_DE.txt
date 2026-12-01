@@ -1,5 +1,5 @@
 DSA5 – Automatische Heldenerschaffung
-Version 0.4.2
+Version 0.4.3
 
 DIESE VERSION ENTHÄLT EINEN EINZELNEN FRAGEBOGEN IN EINEM FENSTER.
 Der Fragebogen ist eine Foundry-ApplicationV2. Die Schaltflächen „Weiter“, „Zurück“ und
@@ -30,7 +30,7 @@ INSTALLATION
 4. Den Ordner in Data/modules/ ablegen. Die Datei module.json muss direkt darin liegen.
 5. Foundry starten und sicherstellen, dass das Modul aktiviert ist.
 6. In der Browser-Konsole (F12) muss beim Start stehen:
-   „dsa5-auto-character-generator | 0.4.2 bereit …“
+   „dsa5-auto-character-generator | 0.4.3 bereit …“
 
 WICHTIG ZUR GENERIERUNG
 Die Fragen und Filter geben die Auswahl an die vorhandenen DSA5-Archetypen aus den
@@ -46,7 +46,12 @@ KOMPATIBILITÄT
 - DSA5-Core-Modul 8.2.2+
 
 TESTHINWEIS
-Fehlerkorrektur 0.4.2: Die eigenen Formularantworten werden in formData gespeichert.
+Fehlerkorrektur 0.4.3: Die eigenen Formularantworten werden in formData gespeichert.
 ApplicationV2.state ist eine schreibgeschützte Foundry-Eigenschaft und darf nicht
 überschrieben werden. Die Korrektur wurde mit einem ApplicationV2-Testdouble geprüft,
 das einen schreibgeschützten state-Getter bereitstellt. Ein Live-Test in Foundry bleibt nötig.
+
+
+Fehlerkorrektur 0.4.3: Die Abschlussaktion des Fragebogens enthält nun die fehlende
+`generateCharacter`-Funktion. Sie sucht eine passende DSA5-Archetyp-Vorlage in den
+installierten DSA5-Actor-Kompendien und meldet klar, wenn keine passende Vorlage existiert.
