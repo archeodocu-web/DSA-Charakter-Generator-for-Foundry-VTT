@@ -1,8 +1,8 @@
 {
   "id": "dsa5-auto-character-generator",
   "title": "DSA5 – Automatische Heldenerschaffung",
-  "description": "Ergänzt die DSA5-Heldenerschaffung um automatischen Assistenten und Fragebogen mit Spezies-, Kultur-, Professions- und Traditionsauswahl.",
-  "version": "0.4.3",
+  "description": "Ergänzt den DSA5-Charakterbuilder um dynamische, modulübergreifende Heldenerschaffung mit den originalen DSA5-Core-Wizards und AP-Regeln.",
+  "version": "0.5.2",
   "authors": [
     {
       "name": "OpenAI"

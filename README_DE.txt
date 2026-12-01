@@ -1,57 +1,41 @@
 DSA5 – Automatische Heldenerschaffung
-Version 0.4.3
+Version 0.5.2
 
-DIESE VERSION ENTHÄLT EINEN EINZELNEN FRAGEBOGEN IN EINEM FENSTER.
-Der Fragebogen ist eine Foundry-ApplicationV2. Die Schaltflächen „Weiter“, „Zurück“ und
-„Held generieren“ sind native ApplicationV2-Aktionen (data-action). Das Fenster bleibt
-beim Seitenwechsel geöffnet; es werden keine separaten Dialogfenster nacheinander geöffnet.
+ZIEL
+Diese Version erzeugt den Helden nicht mehr durch das Kopieren eines fertigen Actor-Archetyps. Sie erstellt den vorhandenen DSA5-Charakterbogen neu und wendet darauf nacheinander die originalen DSA5-Core-Wizards für Spezies, Kultur und Profession an.
 
-FUNKTIONEN
-- Zwei Einstiege im DSA5-Core-Heldenerschaffungsbereich:
-  „Held automatisch generieren“ und „Fragebogen ausfüllen“.
-- Ein dreiseitiger Fragebogen in einem Fenster mit funktionierenden Weiter-/Zurück-Aktionen.
-- Grunddaten: Abenteuerpunkte, Spezies, Kultur und Charakterart.
-- Geweihte: Auswahl der Gottheit (u. a. Praios, Rondra, Efferd, Peraine, Kor, Swafnir).
-- Kämpfer: konkrete Richtung (u. a. Elenviner Krieger, Gardist, Ritter, Söldner,
-  Gladiator, Schwertgeselle) und Kampfstil.
-- Magische Tradition: u. a. Gildenmagier, Kristallomant, Hexe, Druide, Elf, Geode.
-- Magier: zusätzliche Auswahl für Weiße, Graue oder Schwarze Gilde bzw. ohne Gilde.
-- Profane Berufe: Auswahl für Jäger, Händler, Handwerker und weitere Berufe.
-- Persönliche Vorgaben: Name, Beschreibung und Gewichtung des Zufalls.
-- Vor dem Ersetzen des aktuellen Actors wird eine ausdrückliche Bestätigung verlangt.
-- Spezies und Kulturen werden aus der DSA5-Itembibliothek geladen; falls sie nicht
-  verfügbar ist, wird als Fallback in den Item-Kompendien gesucht.
+DYNAMISCHE INHALTE / ERWEITERUNGEN
+- Spezies, Kulturen und Professionen werden aus game.dsa5.itemLibrary.getCategoryItems(...) gelesen – derselben DSA5-API, die der DSA5-Core-Charakterbuilder nutzt.
+- Als Ergänzung werden die Indizes aller geladenen Item-Kompendien durchsucht. Es gibt keine Filterung nach festem Modulpräfix wie "dsa5-*". Dadurch können auch korrekt definierte DSA5-Items aus anderen Erweiterungsmodulen erscheinen.
+- Die Auswahl verwendet UUIDs und Quellenangaben. Spezies, Kulturen und Professionen werden nicht über fest eingetragene Namenslisten gepflegt.
+- Die grobe Professionskategorie wird aus dem DSA5-Feld mageLevel (mundane, magical, clerical) gelesen. Wenn DSA5 für Untergruppen wie Jäger, Händler oder Handwerker kein einheitliches Datenfeld bereitstellt, bleiben alle passenden profanen Professionen verfügbar; die Beschreibung dient als Such-/Auswahlhinweis.
+- Der automatische Modus berücksichtigt Professionsname und die in der Profession enthaltenen Beschreibungs-, Talent-, Kampf-, Traditions-, Zauber- und Liturgiedaten. Neue Professionen aus Erweiterungen können so ohne Modul-Update berücksichtigt werden.
+
+REGELABWICKLUNG
+- Für Spezies wird game.dsa5.wizards.SpeciesWizard verwendet.
+- Für Kultur wird game.dsa5.wizards.CultureWizard verwendet.
+- Für Profession wird game.dsa5.wizards.CareerWizard verwendet.
+- Diese Core-Wizards übernehmen die in den DSA5-Datensätzen hinterlegten Voraussetzungen, Attributanforderungen, Vorteile/Nachteile, Talente, Kampftechniken, Sonderfertigkeiten, Traditionen, Zauber, Liturgien, Segnungen und AP-Kosten.
+- Pflichtauswahlen in den Core-Wizards werden automatisch und zufällig aus den jeweils von DSA5 bereitgestellten Auswahlmöglichkeiten getroffen.
+- Verbleibende AP können nach den Erstellungskappen und Steigerungskosten des DSA5-Core-Rechners in vorhandene profane Talente/Kampftechniken investiert werden. Wenn kein regelkonformer Steigerungsschritt mehr möglich ist, bleiben AP übrig.
+- Vor dem Ersetzen des bestehenden Charakters ist eine ausdrückliche Bestätigung nötig. Bei einem Fehler versucht das Modul, Actor-Daten, Items und Active Effects aus einer Sicherung wiederherzustellen.
 
 INSTALLATION
 1. Foundry vollständig schließen.
-2. Den Ordner „dsa5-auto-character-generator“ im Foundry-Verzeichnis Data/modules sichern
-   und anschließend ersetzen.
-3. Dieses ZIP entpacken. Im ZIP liegt ein Ordner „dsa5-auto-character-generator“.
-4. Den Ordner in Data/modules/ ablegen. Die Datei module.json muss direkt darin liegen.
-5. Foundry starten und sicherstellen, dass das Modul aktiviert ist.
-6. In der Browser-Konsole (F12) muss beim Start stehen:
-   „dsa5-auto-character-generator | 0.4.3 bereit …“
-
-WICHTIG ZUR GENERIERUNG
-Die Fragen und Filter geben die Auswahl an die vorhandenen DSA5-Archetypen aus den
-aktivierten Kompendien weiter. Die Generierung verwendet weiterhin passende Vorlagen;
-sie ist noch keine vollständige freie Neuverteilung sämtlicher AP auf alle Fähigkeiten.
-Bei einer eng gefassten Auswahl muss ein passender Archetyp im aktivierten Kompendium
-vorhanden sein. Andernfalls meldet das Modul, dass keine passende Vorlage gefunden wurde,
-und lässt den aktuellen Actor unverändert.
+2. Den bisherigen Ordner "dsa5-auto-character-generator" unter Data/modules sichern und ersetzen.
+3. Das ZIP entpacken. Es enthält den Ordner "dsa5-auto-character-generator"; module.json muss direkt darin liegen.
+4. Den Ordner in Data/modules/ ablegen.
+5. Foundry starten und das Modul aktivieren.
+6. In der Browser-Konsole (F12) sollte erscheinen:
+   dsa5-auto-character-generator | Skript 0.5.2 geladen | Manifest 0.5.2
 
 KOMPATIBILITÄT
 - Foundry VTT 14+
 - DSA5-System 8.2.1+
 - DSA5-Core-Modul 8.2.2+
 
-TESTHINWEIS
-Fehlerkorrektur 0.4.3: Die eigenen Formularantworten werden in formData gespeichert.
-ApplicationV2.state ist eine schreibgeschützte Foundry-Eigenschaft und darf nicht
-überschrieben werden. Die Korrektur wurde mit einem ApplicationV2-Testdouble geprüft,
-das einen schreibgeschützten state-Getter bereitstellt. Ein Live-Test in Foundry bleibt nötig.
+TESTSTATUS
+Die JavaScript-Syntax, module.json und ZIP-Struktur wurden lokal geprüft. Die Wizard-Render- und Listener-Sequenz wurde an CharBuilderCore._renderWizardPreviewTemplate() aus DSA5-Core 8.2.2 angeglichen. Der Template-Loader nutzt die von DSA5-Core verwendete globale loadTemplates()-Funktion. Ein Live-Test in der Foundry-Installation des Anwenders konnte hier nicht ausgeführt werden. Bitte vor dem ersten produktiven Einsatz eine Sicherung des Foundry-Data-Ordners erstellen.
 
 
-Fehlerkorrektur 0.4.3: Die Abschlussaktion des Fragebogens enthält nun die fehlende
-`generateCharacter`-Funktion. Sie sucht eine passende DSA5-Archetyp-Vorlage in den
-installierten DSA5-Actor-Kompendien und meldet klar, wenn keine passende Vorlage existiert.
+Version 0.5.2: Suchfeld in der Profession-Auswahl (Schritt 2). Die Suche filtert laufend nach Professionstitel und Modulquelle. Außerdem wird beim DSA5-Core-Wizard die vorhandene AP-Anzeige aktualisiert, statt ein zweites .apCost-Element anzuhängen.

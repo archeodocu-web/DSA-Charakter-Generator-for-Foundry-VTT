@@ -72,3 +72,10 @@
 .dsa5acg-primary { font-weight: 700; }
 .dsa5acg-confirm-prompt { display: flex; align-items: flex-start; gap: 0.55rem; margin-top: 0.4rem; }
 .dsa5acg-confirm-prompt input { flex: 0 0 auto; margin-top: 0.2rem; }
+
+
+/* Live search for the full, dynamically loaded profession catalogue. */
+.dsa5acg-career-search-group input[type="search"] {
+  width: 100%;
+  min-height: 2.3rem;
+}
