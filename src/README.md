@@ -1,0 +1,5 @@
+# Source
+
+These TypeScript files were recovered from the original 0.2.6 source map and updated for the 0.2.7 through 0.3.2 compatibility metadata and 0.3.0 asset-preservation changes. The shipped runtime is `js/main.js`. Version 0.3.0 updates both the TypeScript source and shipped runtime to retain original asset file names and relative directory paths during export/import. Version 0.3.2 additionally decodes URL-escaped file names such as `%20` and retains compatibility with earlier ZIP entries that contain the encoded name literally.
+
+The upstream build pipeline and dependency lockfile were not included in the uploaded archive. For that reason, the shipped runtime includes targeted, readable patches for the export context-menu handler and the original-name asset export/import flow; the TypeScript source contains corresponding implementations for future builds. The runtime is syntax-checked. The asset path normalization, collision handling, nested-folder import path construction, and legacy flat `asset_N` paths are covered by isolated Node tests. The complete module has not been run inside a live Foundry session.
