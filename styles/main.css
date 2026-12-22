@@ -86,3 +86,6 @@
 .dsa5acg-merchant-row { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; gap: .5rem; }
 .dsa5acg-merchant-row label { display: grid; gap: .2rem; }
 .dsa5acg-merchant-row select { width: 100%; }
+.dsa5acg-merchant-form { display: grid; gap: .75rem; }
+.dsa5acg-merchant-form label { display: grid; gap: .25rem; }
+.dsa5acg-merchant-form select, .dsa5acg-merchant-form input { width: 100%; }
