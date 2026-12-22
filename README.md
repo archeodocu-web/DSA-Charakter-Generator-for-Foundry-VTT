@@ -23,52 +23,26 @@ Dabei sollen die offiziellen DSA5-Regeln, Voraussetzungen und verfügbaren Abent
 <img width="3440" height="1440" alt="grafik" src="https://github.com/user-attachments/assets/588d6477-d157-4263-abe9-d720e748c1e7" />
 
 
-## Händler generieren
+## Händler generieren · 0.6.1
 
-Als Spielleitung im Charaktergenerator „Händler generieren“ wählen. Name,
-Region, Händlerart, Warenset und AP-Budget eingeben. Anschließend Spezies,
-Kultur und Profession aus den geladenen DSA5-Daten prüfen. Der Generator legt
-einen neuen Charakter an und verwendet die DSA5-Core-Wizards für die
-Charaktererschaffung. Bestehende Charaktere bleiben erhalten.
+Den Ordner dsa5-auto-character-generator nach Data/modules/ entpacken, Foundry neu starten und das Modul in der DSA5-Welt aktivieren. Für die Charaktererschaffung werden der DSA5-Charakterbaukasten, die Core-Assistenten und passende Inhalte benötigt.
 
-Die Region priorisiert Kulturvorschläge und Warenquellen mit passenden
-Texttreffern. Die Zuordnung ist eine Suchhilfe. Voraussetzungen und regionale
-Herkunft bitte prüfen. Händlerprofessionen werden anhand ihrer Namen
-vorgeschlagen. Fehlt ein passender Eintrag, müssen die entsprechenden
-DSA5-Inhalte installiert und freigegeben sein.
+1. Als Spielleitung im Charakterbaukasten **Händler generieren** anklicken. NSC ist voreingestellt. Ein Spielercharakter ist ebenfalls möglich.
+2. Name, Region, Geschäft, Warenset und AP wählen. Spezies, Kultur und Profession überprüfen. Berufe mit Handel werden vorgeschlagen. Andere profane Berufe bleiben wählbar.
+3. Quellen und Mengen bestätigen. Fehlende Einträge werden ausgelassen. Mindestens eine verfügbare Ware ist erforderlich. Optional den Standardzugriff auf Eingeschränkt erhöhen. Persönliche Rechte bleiben erhalten.
 
-Nach der Erstellung Warenquellen und Mengen bestätigen. Bei Abbruch bleibt
-der neue Charakter erhalten. Das Händlermodus- und Waren-Setup kann später
-über „Händler einrichten“ im Fenstermenü des Charakterbogens erfolgen.
+Die fünf Sortimente umfassen Waffen, Rüstungen, Proviant, Speisen und Waren sowie Reisebedarf. Bei automatischer Auswahl ergänzen einzelne Kombinationen für Mittelreich, Horasreich, Thorwal und Bornland eigene regionale Vorschläge. Diese Beispiele sind keine offiziellen Verfügbarkeitstabellen. Manuell gewählte Sets bleiben unverändert.
 
-Eigene Warensets lassen sich in den Modul-Einstellungen als JSON-Liste
-hinterlegen, beispielsweise
+Der Generator nutzt für die AP-Berechnung einen neuen Charakter. Für einen NSC übernimmt er die Daten in einen neuen NSC und entfernt den Entwurf. Die Rest-AP bevorzugen Handel, sofern der DSA5-Rechner verfügbar ist. Bei Abbruch vor der letzten Bestätigung entsteht kein Akteur. Bei Fehlern versucht das Modul, Entwürfe und neu eingefügte Waren zu entfernen. Meldungen zur Bereinigung beachten.
+
+Bestehende Welt-NSC und Charaktere lassen sich über **Händler einrichten** im Fenstermenü ergänzen. **Vorheriges Blatt** setzt Blatt und Modus zurück. Waren und bewusst geänderte Zugriffsrechte bleiben erhalten. Vor Spielerfreigabe den Verkauf persönlicher Gegenstände prüfen.
+
+Eigene Warensets in den Moduleinstellungen verwenden deutsche Itemnamen und Mengen. Beispiel
 
 ```json
-[
-  {
-    "id": "mittelreich-reise",
-    "label": "Mittelreich · Reisebedarf",
-    "items": [["Wasserschlauch", 4], ["Wolldecke", 3]]
-  }
-]
+[{"id":"reise","label":"Reisekrämer","items":[["Wolldecke",2],["Dolch",1]]}]
 ```
 
-Die Namen dienen zur Suche in Weltitems und sichtbaren Item-Kompendien.
-Bei mehreren Treffern kann die Quelle ausgewählt werden. Die drei
-Startsets bleiben verfügbar. Eigene IDs können Startsets überschreiben.
+Die Suche berücksichtigt Weltitems und sichtbare Kompendien. Gleichnamige Quellen lassen sich vor der Übernahme wählen. Dieselbe vom Generator hinzugefügte UUID wird beim Ergänzen übersprungen.
 
-Der Fenstermenüpunkt „Händler einrichten“ arbeitet mit einem vorhandenen
-Charakter. Er setzt das DSA5-Händlerblatt und ergänzt Waren. Über
-„Vorheriges Blatt“ kann der frühere Modus wiederhergestellt werden.
-Ergänzte Waren bleiben erhalten. Spielerrechte werden nicht geändert.
-
-Lokale Tests mit Node.js 24
-
-```sh
-node --test tests/*.mjs
-```
-
-Die Tests simulieren Foundry-Dokumente. Ein Live-Test in Foundry steht aus.
-Das Manifest lädt `scripts/main.js` und `styles/main.css`. Die Verzeichnisse
-`js/` und `src/` enthalten bisher Adventure-Packager-Code.
+Die Tests im Repository laufen mit Node.js 24 über `node --test tests/*.mjs`. Sie verwenden simulierte Foundry-Dokumente. Ein Live-Test in der eigenen Testwelt ist weiterhin erforderlich.

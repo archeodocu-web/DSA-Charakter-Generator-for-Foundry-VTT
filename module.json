@@ -2,7 +2,7 @@
   "id": "dsa5-auto-character-generator",
   "title": "DSA5 Auto Character Creator",
   "description": "Geführte Helden- und Händlergenerierung für DSA5.",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "compatibility": {
     "minimum": "13"
   },

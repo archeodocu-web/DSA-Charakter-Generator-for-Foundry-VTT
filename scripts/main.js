@@ -2,7 +2,7 @@ import { openMerchantSetup, registerMerchantSettings } from "./merchant.js";
 import { openMerchantGenerator } from "./merchant-generator.js";
 
 const MODULE_ID = "dsa5-auto-character-generator";
-const MODULE_VERSION = "0.6.0";
+const MODULE_VERSION = "0.6.1";
 const BUTTON_CLASS = "dsa5acg-launch-button";
 
 const PATH_LABELS = {
@@ -32,7 +32,7 @@ Hooks.once("ready", () => {
 
 Hooks.on("getHeaderControlsApplicationV2", (app, controls) => {
   const actor = app.actor ?? app.document;
-  if (game.system.id !== "dsa5" || !game.user.isGM || actor?.type !== "character" || actor.pack) return;
+  if (game.system.id !== "dsa5" || !game.user.isGM || !["npc","character"].includes(actor?.type) || actor.pack || actor.isToken || actor.documentName !== "Actor") return;
   if (controls.some(control => control.action === "dsa5acgMerchant")) return;
   controls.push({
     action: "dsa5acgMerchant", icon: "fas fa-store", label: "Händler einrichten",
@@ -92,12 +92,14 @@ function onRenderApplication(app) {
   merchantButton.addEventListener("click", (event) => {
     event.preventDefault();
     event.stopPropagation();
+    dynamicItemCache.clear();
+    merchantButton.disabled = true;
     void openMerchantGenerator({
       loadItems:getItemChoiceDocuments, generateCharacter, roleOf:getCareerRole, sourceLabel:getSourceLabel
     }).catch((error) => {
       console.error(MODULE_ID, error);
       ui.notifications.error(error.message || String(error));
-    });
+    }).finally(() => { merchantButton.disabled = false; });
   });
   actions.append(autoButton, questionnaireButton);
   if (game.user.isGM) actions.append(merchantButton);
@@ -602,9 +604,11 @@ async function generateCharacter(builder, options) {
       throw new Error(`Die Profession „${career.name}“ gehört zur Charakterart „${actualRole}“, nicht zu „${role}“.`);
     }
 
-    backup = await snapshotActor(target);
+    if (!options.freshMerchant) backup = await snapshotActor(target);
     const nextName = options.characterName || target.name || `${species.name} ${career.name}`;
-    await resetActorForGeneration(target, options.targetAP, nextName);
+    if (options.freshMerchant) {
+      await target.update({"system.details.experience.total":options.targetAP}, {render:false});
+    } else await resetActorForGeneration(target, options.targetAP, nextName);
 
     const speciesCost = await applyCoreWizard("species", target, species);
     const cultureCost = await applyCoreWizard("culture", target, culture, options);
@@ -614,7 +618,7 @@ async function generateCharacter(builder, options) {
       await target.update({ "system.details.biography.value": options.concept }, { render: false });
     }
 
-    const additionalAP = await spendRemainingAPOnCareerSkills(target, options.targetAP, actualRole, career);
+    const additionalAP = await spendRemainingAPOnCareerSkills(target, options.targetAP, actualRole, career, options.characterPath === "merchant");
     const spentAP = Number(target.system?.details?.experience?.spent ?? 0);
     const remainingAP = Math.max(0, Number(options.targetAP) - spentAP);
 
@@ -632,7 +636,7 @@ async function generateCharacter(builder, options) {
       moduleVersion: MODULE_VERSION,
     });
 
-    ui.notifications.info(`Held „${target.name}“ erstellt: ${species.name}, ${culture.name}, ${career.name}. ${spentAP} von ${options.targetAP} AP ausgegeben${remainingAP ? `; ${remainingAP} AP bleiben übrig` : ""}.`);
+    if (!options.freshMerchant) ui.notifications.info(`Held „${target.name}“ erstellt: ${species.name}, ${culture.name}, ${career.name}. ${spentAP} von ${options.targetAP} AP ausgegeben${remainingAP ? `; ${remainingAP} AP bleiben übrig` : ""}.`);
     console.info(`${MODULE_ID} | Generierung abgeschlossen`, {
       species: species.uuid, culture: culture.uuid, career: career.uuid,
       sources: [getSourceLabel(species), getSourceLabel(culture), getSourceLabel(career)],
@@ -641,7 +645,8 @@ async function generateCharacter(builder, options) {
     return true;
   } catch (error) {
     console.error(`${MODULE_ID} | Heldenerschaffung fehlgeschlagen`, error);
-    if (backup) await restoreActor(target, backup);
+    if (options.freshMerchant) throw error;
+    if (backup && !(await restoreActor(target, backup))) return false;
     ui.notifications.error(`Der Held konnte nicht erstellt werden. ${error?.message || error} Der vorherige Charakter wurde ${backup ? "wiederhergestellt" : "nicht verändert"}.`);
     return false;
   }
@@ -871,7 +876,7 @@ function calculateCoreWizardAPCost(root, wizard) {
   return Math.round(total);
 }
 
-async function spendRemainingAPOnCareerSkills(actor, targetAP, role, career) {
+export async function spendRemainingAPOnCareerSkills(actor, targetAP, role, career, merchant = false) {
   const calculator = game.dsa5?.apps?.DSACharacterCalculator;
   const utility = game.dsa5?.apps?.DSA5_Utility;
   if (!calculator?.charCreationData || typeof calculator.creationValueLimit !== "function" || typeof utility?._calculateAdvCost !== "function") return 0;
@@ -907,7 +912,8 @@ async function spendRemainingAPOnCareerSkills(actor, targetAP, role, career) {
 
     const combatWeight = role === "mundane" && careerHasCombatFocus(career) ? 3 : 1;
     const pool = eligible.flatMap((entry) => Array(entry.item.type === "combatskill" ? combatWeight : 2).fill(entry));
-    const selected = randomFrom(pool);
+    const trade = merchant && eligible.find(e => e.item.type === "skill" && /^Handel$/i.test(e.item.name));
+    const selected = trade || randomFrom(pool);
     const cost = Number(utility._calculateAdvCost(selected.rank, selected.stf));
     selected.rank += 1;
     remaining -= cost;
@@ -945,7 +951,7 @@ function getCreationMaximum(item, calculator, creationData) {
 async function snapshotActor(actor) {
   return {
     name: actor.name,
-    system: foundry.utils.duplicate(actor.system),
+    system: actor.toObject().system,
     items: actor.items.map((item) => item.toObject()),
     effects: actor.effects.map((effect) => effect.toObject()),
     generatedFlag: foundry.utils.getProperty(actor.flags, `${MODULE_ID}.generatedFrom`),
@@ -968,32 +974,27 @@ async function resetActorForGeneration(actor, targetAP, nextName) {
   if (effectIds.length) await actor.deleteEmbeddedDocuments("ActiveEffect", effectIds, { render: false });
 }
 
-async function restoreActor(actor, backup) {
+export async function restoreActor(actor, backup) {
   try {
     const itemIds = actor.items.map((item) => item.id);
     if (itemIds.length) await actor.deleteEmbeddedDocuments("Item", itemIds, { render: false });
     const effectIds = actor.effects.map((effect) => effect.id);
     if (effectIds.length) await actor.deleteEmbeddedDocuments("ActiveEffect", effectIds, { render: false });
     await actor.update({ name: backup.name, system: backup.system }, { recursive: false, render: false });
-    const items = backup.items.map(stripDocumentIds);
-    if (items.length) await actor.createEmbeddedDocuments("Item", items, { render: false });
-    const effects = backup.effects.map(stripDocumentIds);
-    if (effects.length) await actor.createEmbeddedDocuments("ActiveEffect", effects, { render: false });
+    for (const [kind, docs] of [["Item",backup.items],["ActiveEffect",backup.effects]]) {
+      if (!docs.length) continue;
+      const restored = await actor.createEmbeddedDocuments(kind, docs, {render:false,keepId:true,keepEmbeddedIds:true});
+      const ids = new Set(restored.map(d=>d.id));
+      if (docs.some(d=>!ids.has(d._id))) throw new Error("Unvollständige Wiederherstellung");
+    }
     if (backup.generatedFlag === undefined) await actor.unsetFlag(MODULE_ID, "generatedFrom");
     else await actor.setFlag(MODULE_ID, "generatedFrom", backup.generatedFlag);
+    return true;
   } catch (error) {
     console.error(`${MODULE_ID} | Rollback fehlgeschlagen`, error);
     ui.notifications.error("Die Wiederherstellung des vorherigen Charakters ist fehlgeschlagen. Bitte prüfe den Actor und deine Backups.");
+    return false;
   }
-}
-
-function stripDocumentIds(documentData) {
-  const data = foundry.utils.duplicate(documentData);
-  delete data._id;
-  delete data.id;
-  delete data.folder;
-  delete data.sort;
-  return data;
 }
 
 function getAPOptions() {
