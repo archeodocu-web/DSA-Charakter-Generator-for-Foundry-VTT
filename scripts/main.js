@@ -1,7 +1,8 @@
-import { openMerchantSetup } from "./merchant.js";
+import { openMerchantSetup, registerMerchantSettings } from "./merchant.js";
+import { openMerchantGenerator } from "./merchant-generator.js";
 
 const MODULE_ID = "dsa5-auto-character-generator";
-const MODULE_VERSION = "0.5.3";
+const MODULE_VERSION = "0.6.0";
 const BUTTON_CLASS = "dsa5acg-launch-button";
 
 const PATH_LABELS = {
@@ -17,6 +18,7 @@ const PATH_LABELS = {
 
 let dynamicItemCache = new Map();
 
+Hooks.once("init", registerMerchantSettings);
 Hooks.once("ready", () => {
   if (game.system.id !== "dsa5") return;
   Hooks.on("renderApplicationV2", onRenderApplication);
@@ -86,11 +88,13 @@ function onRenderApplication(app) {
   const merchantButton = document.createElement("button");
   merchantButton.type = "button";
   merchantButton.className = "button dsa5acg-merchant-button";
-  merchantButton.innerHTML = '<i class="fas fa-store"></i><span>Händler einrichten</span>';
+  merchantButton.innerHTML = '<i class="fas fa-store"></i><span>Händler generieren</span>';
   merchantButton.addEventListener("click", (event) => {
     event.preventDefault();
     event.stopPropagation();
-    void openMerchantSetup(app).catch((error) => {
+    void openMerchantGenerator({
+      loadItems:getItemChoiceDocuments, generateCharacter, roleOf:getCareerRole, sourceLabel:getSourceLabel
+    }).catch((error) => {
       console.error(MODULE_ID, error);
       ui.notifications.error(error.message || String(error));
     });
