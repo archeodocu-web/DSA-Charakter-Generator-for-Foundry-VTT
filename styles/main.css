@@ -79,3 +79,10 @@
   width: 100%;
   min-height: 2.3rem;
 }
+
+
+.dsa5acg-merchant-button { min-height: 2.5rem; }
+.dsa5acg-merchant-list { display: grid; gap: .6rem; }
+.dsa5acg-merchant-row { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; gap: .5rem; }
+.dsa5acg-merchant-row label { display: grid; gap: .2rem; }
+.dsa5acg-merchant-row select { width: 100%; }
