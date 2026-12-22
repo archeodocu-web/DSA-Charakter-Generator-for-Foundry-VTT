@@ -1,32 +1,24 @@
 {
-    "id": "adventure-packager",
-    "title": "Adventure Packager",
-    "description": "Package and unpack Foundry adventures with their referenced assets included.",
-    "url": "https://github.com/dmarcuse/fvtt-adventure-bundler",
-    "readme": "https://github.com/dmarcuse/fvtt-adventure-bundler/blob/main/README.md",
-    "changelog": "https://github.com/dmarcuse/fvtt-adventure-bundler/blob/main/CHANGELOG.md",
-    "bugs": "https://github.com/dmarcuse/fvtt-adventure-bundler/issues",
-    "license": "https://github.com/dmarcuse/fvtt-adventure-bundler/blob/main/LICENSE.txt",
-    "version": "0.3.2",
-    "compatibility": {
-        "minimum": "12",
-        "verified": "14.371"
-    },
-    "authors": [
-        {
-            "name": "Dana Marcuse",
-            "url": "https://github.com/dmarcuse"
-        }
-    ],
-    "esmodules": [
-        "js/main.js"
-    ],
-    "styles": [],
-    "languages": [
-        {
-            "lang": "en",
-            "name": "English",
-            "path": "lang/en.json"
-        }
+  "id": "dsa5-auto-character-generator",
+  "title": "DSA5 Auto Character Creator",
+  "description": "Geführte Heldenerschaffung und Händler-Einrichtung für DSA5.",
+  "version": "0.5.3",
+  "compatibility": {
+    "minimum": "13"
+  },
+  "url": "https://github.com/archeodocu-web/DSA-Charakter-Generator-for-Foundry-VTT",
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/main.css"
+  ],
+  "relationships": {
+    "systems": [
+      {
+        "id": "dsa5",
+        "type": "system"
+      }
     ]
+  }
 }
