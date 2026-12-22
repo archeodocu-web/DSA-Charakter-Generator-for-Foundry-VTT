@@ -1,5 +1,7 @@
+import { openMerchantSetup } from "./merchant.js";
+
 const MODULE_ID = "dsa5-auto-character-generator";
-const MODULE_VERSION = "0.5.2";
+const MODULE_VERSION = "0.5.3";
 const BUTTON_CLASS = "dsa5acg-launch-button";
 
 const PATH_LABELS = {
@@ -24,6 +26,19 @@ Hooks.once("ready", () => {
   if (manifestVersion !== "unbekannt" && manifestVersion !== MODULE_VERSION) {
     console.error(`${MODULE_ID} | Versionsabweichung: Skript ${MODULE_VERSION}, Manifest ${manifestVersion}. Bitte Modulordner vollständig ersetzen.`);
   }
+});
+
+Hooks.on("getHeaderControlsApplicationV2", (app, controls) => {
+  const actor = app.actor ?? app.document;
+  if (game.system.id !== "dsa5" || !game.user.isGM || actor?.type !== "character" || actor.pack) return;
+  if (controls.some(control => control.action === "dsa5acgMerchant")) return;
+  controls.push({
+    action: "dsa5acgMerchant", icon: "fas fa-store", label: "Händler einrichten",
+    onClick: () => openMerchantSetup(app).catch(error => {
+      console.error(MODULE_ID, error);
+      ui.notifications.error(error.message || String(error));
+    })
+  });
 });
 
 function onRenderApplication(app) {
@@ -68,7 +83,20 @@ function onRenderApplication(app) {
     void openGeneratorDialog(app, "questionnaire");
   });
 
+  const merchantButton = document.createElement("button");
+  merchantButton.type = "button";
+  merchantButton.className = "button dsa5acg-merchant-button";
+  merchantButton.innerHTML = '<i class="fas fa-store"></i><span>Händler einrichten</span>';
+  merchantButton.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    void openMerchantSetup(app).catch((error) => {
+      console.error(MODULE_ID, error);
+      ui.notifications.error(error.message || String(error));
+    });
+  });
   actions.append(autoButton, questionnaireButton);
+  if (game.user.isGM) actions.append(merchantButton);
   wrapper.append(copy, actions);
   panel.parentElement?.insertBefore(wrapper, panel);
 }
@@ -1009,3 +1037,4 @@ function escapeHtml(value) {
     "'": "&#39;",
   })[char]);
 }
+
