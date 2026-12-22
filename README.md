@@ -23,27 +23,45 @@ Dabei sollen die offiziellen DSA5-Regeln, Voraussetzungen und verfügbaren Abent
 <img width="3440" height="1440" alt="grafik" src="https://github.com/user-attachments/assets/588d6477-d157-4263-abe9-d720e748c1e7" />
 
 
-## Händler einrichten
+## Händler generieren
 
-Als Spielleitung im Charaktergenerator „Händler einrichten“ wählen.
-Der Eintrag steht auch im Fenstermenü eines DSA5-Charakterbogens zur
-Verfügung. Die vorhandenen Charakterwerte bleiben erhalten.
+Als Spielleitung im Charaktergenerator „Händler generieren“ wählen. Name,
+Region, Händlerart, Warenset und AP-Budget eingeben. Anschließend Spezies,
+Kultur und Profession aus den geladenen DSA5-Daten prüfen. Der Generator legt
+einen neuen Charakter an und verwendet die DSA5-Core-Wizards für die
+Charaktererschaffung. Bestehende Charaktere bleiben erhalten.
 
-Ein Warenset auswählen und die gefundenen Quellen sowie Mengen prüfen.
-Die Suche nutzt Weltitems und sichtbare Item-Kompendien der geladenen
-Module. Sie vergleicht die Namen der Vorlage mit den Einträgen. Bei mehreren
-Treffern die gewünschte Quelle auswählen. Einträge ohne Auswahl werden
-ausgelassen. Bereits aus demselben Set ergänzte Items bleiben unverändert.
+Die Region priorisiert Kulturvorschläge und Warenquellen mit passenden
+Texttreffern. Die Zuordnung ist eine Suchhilfe. Voraussetzungen und regionale
+Herkunft bitte prüfen. Händlerprofessionen werden anhand ihrer Namen
+vorgeschlagen. Fehlt ein passender Eintrag, müssen die entsprechenden
+DSA5-Inhalte installiert und freigegeben sein.
 
-Der Generator setzt das DSA5-Charakterhändlerblatt und den Händlermodus.
-Über denselben Menüpunkt kann „Vorheriges Blatt“ den vorherigen Modus
-wiederherstellen. Ergänzte Waren bleiben im Charakter. Spielerrechte werden
-nicht geändert. Für Spielerzugriff die Foundry-Berechtigungen prüfen.
+Nach der Erstellung Warenquellen und Mengen bestätigen. Bei Abbruch bleibt
+der neue Charakter erhalten. Das Händlermodus- und Waren-Setup kann später
+über „Händler einrichten“ im Fenstermenü des Charakterbogens erfolgen.
 
-Die drei Startsets stehen in `scripts/merchant.js`. Die Namen sind
-Suchbegriffe und hängen von den installierten DSA5-Inhalten ab.
-Die Integration wurde mit simulierten Foundry-Dokumenten geprüft.
-Ein Test in einer laufenden Foundry-Welt steht aus.
+Eigene Warensets lassen sich in den Modul-Einstellungen als JSON-Liste
+hinterlegen, beispielsweise
+
+```json
+[
+  {
+    "id": "mittelreich-reise",
+    "label": "Mittelreich · Reisebedarf",
+    "items": [["Wasserschlauch", 4], ["Wolldecke", 3]]
+  }
+]
+```
+
+Die Namen dienen zur Suche in Weltitems und sichtbaren Item-Kompendien.
+Bei mehreren Treffern kann die Quelle ausgewählt werden. Die drei
+Startsets bleiben verfügbar. Eigene IDs können Startsets überschreiben.
+
+Der Fenstermenüpunkt „Händler einrichten“ arbeitet mit einem vorhandenen
+Charakter. Er setzt das DSA5-Händlerblatt und ergänzt Waren. Über
+„Vorheriges Blatt“ kann der frühere Modus wiederhergestellt werden.
+Ergänzte Waren bleiben erhalten. Spielerrechte werden nicht geändert.
 
 Lokale Tests mit Node.js 24
 
@@ -51,6 +69,6 @@ Lokale Tests mit Node.js 24
 node --test tests/*.mjs
 ```
 
-Der Manifest-Eintrag lädt `scripts/main.js` und `styles/main.css`.
-Die Dateien unter `js/` und `src/` enthalten im bisherigen Repository
-Adventure-Packager-Code und sind nicht der Charaktergenerator.
+Die Tests simulieren Foundry-Dokumente. Ein Live-Test in Foundry steht aus.
+Das Manifest lädt `scripts/main.js` und `styles/main.css`. Die Verzeichnisse
+`js/` und `src/` enthalten bisher Adventure-Packager-Code.
